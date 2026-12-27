@@ -1,0 +1,10 @@
+runs*/
+results*/
+cache*/
+__pycache__/
+.pytest_cache/
+*.pt
+*.npz
+*.nii
+*.nii.gz
+*.h5
