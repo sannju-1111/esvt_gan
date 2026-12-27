@@ -14,7 +14,8 @@ from esvt_extensions.metrics import dice
 
 from . import provenance
 from .config import load_config, set_seed
-from .data import PatchDataset, dataset_fingerprint, discover, get_case, make_or_load_split, regions
+from .data import (PatchDataset, dataset_fingerprint, discover, get_case, make_or_load_split, prepare_cache,
+                   regions)
 
 
 def base_parser(description: str) -> argparse.ArgumentParser:
@@ -53,6 +54,7 @@ def setup_run(args, kind: str):
     sets = {k: [by_id[i] for i in split[k]] for k in ("train", "val", "test")}
     info = {"dataset_fingerprint": dataset_fingerprint(cases), "split_file": str(split_path),
             "n_train": len(sets["train"]), "n_val": len(sets["val"]), "n_test": len(sets["test"])}
+    prepare_cache(cases, cfg["data"]["cache_dir"])
     print(f"[{kind}] {info['n_train']} train / {info['n_val']} val / {info['n_test']} test cases; run folder {out}")
     return out, cfg, sets, split_path, info
 

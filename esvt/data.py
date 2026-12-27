@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from collections import OrderedDict
 from pathlib import Path
@@ -170,11 +171,24 @@ def get_case(case: dict, cache_dir=None) -> dict:
     out = {"id": case["id"], "image": img, "labels": lab, "brain": brain, "bbox": bbox, "spacing": spacing, "fg": fg}
     if cache_dir:
         Path(cache_dir).mkdir(parents=True, exist_ok=True)
-        tmp = Path(cache_dir) / f"{case['id']}.tmp.npz"
+        tmp = Path(cache_dir) / f"{case['id']}.{os.getpid()}.tmp.npz"     # one temp file per process
         np.savez(tmp, image=img.astype(np.float16), labels=lab, brain=brain, bbox=np.array(bbox),
                  spacing=np.array(spacing), fg=fg)
-        tmp.replace(Path(cache_dir) / f"{case['id']}.npz")
+        try:
+            tmp.replace(Path(cache_dir) / f"{case['id']}.npz")
+        except PermissionError:          # another process wrote the same case at the same time (Windows)
+            tmp.unlink(missing_ok=True)
     return out
+
+
+def prepare_cache(cases: list[dict], cache_dir) -> None:
+    """Preprocess every case once, in this process, so data-loader workers only read the cache."""
+    if not cache_dir:
+        return
+    todo = [c for c in cases if not (Path(cache_dir) / f"{c['id']}.npz").exists()]
+    for i, c in enumerate(todo, 1):
+        get_case(c, cache_dir)
+        print(f"  cached {c['id']} ({i}/{len(todo)})", flush=True)
 
 
 def regions(labels: np.ndarray) -> np.ndarray:
