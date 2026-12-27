@@ -103,3 +103,7 @@ esvt_extensions/    degradation, nested head, losses, metrics, uncertainty, mesh
 configs/            JSON configs        scripts/run_all.sh        notebooks/kaggle_esvt_gan.ipynb
 tests/              end-to-end tests on synthetic phantoms
 ```
+
+## Licence
+
+Code: MIT (see `LICENSE`). The BraTS data are not included; obtain them under the BraTS data terms and cite the BraTS papers.
